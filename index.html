@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pengumuman Kelulusan SD Negeri 1 Kucur</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#003366,#005baa,#f5c542);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:900px;
+    background:rgba(255,255,255,.95);
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+
+.logo-area{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:20px;
+    margin-bottom:20px;
+}
+
+.logo-area img{
+    width:90px;
+    height:90px;
+    object-fit:contain;
+}
+
+.school-name{
+    text-align:center;
+}
+
+.school-name h1{
+    color:#003366;
+    font-size:30px;
+}
+
+.school-name h2{
+    color:#444;
+    font-size:20px;
+    margin-top:5px;
+}
+
+.school-name p{
+    color:#666;
+    font-size:14px;
+    margin-top:5px;
+}
+
+.title{
+    text-align:center;
+    margin:25px 0;
+}
+
+.title h3{
+    font-size:28px;
+    color:#003366;
+}
+
+.title p{
+    font-size:18px;
+    margin-top:5px;
+}
+
+.card{
+    background:white;
+    border-radius:15px;
+    padding:25px;
+    box-shadow:0 0 15px rgba(0,0,0,.1);
+}
+
+input{
+    width:100%;
+    padding:14px;
+    margin-top:12px;
+    border:1px solid #ccc;
+    border-radius:10px;
+    font-size:16px;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:#003366;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+    margin-top:15px;
+}
+
+button:hover{
+    background:#0055aa;
+}
+
+#result{
+    margin-top:20px;
+}
+
+.success{
+    background:#e8fff0;
+    border-left:6px solid green;
+    padding:20px;
+    border-radius:10px;
+}
+
+.error{
+    background:#fff0f0;
+    border-left:6px solid red;
+    padding:20px;
+    border-radius:10px;
+}
+
+.countdown{
+    text-align:center;
+    font-size:24px;
+    color:#003366;
+    font-weight:bold;
+}
+
+.print-btn{
+    background:green;
+}
+
+.footer{
+    margin-top:20px;
+    text-align:center;
+    color:#666;
+    font-size:14px;
+}
+
+.hidden{
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="logo-area">
+<img src="logo-sekolah.png">
+</div>
+
+<div class="school-name">
+<h1>SD NEGERI 1 KUCUR</h1>
+<h2>PENGUMUMAN KELULUSAN KELAS VI</h2>
+<p>Tahun Ajaran 2025/2026</p>
+<p><b>Sekolah Islami Berprestasi, Unggul dalam Karakter dan Teknologi</b></p>
+</div>
+
+<div id="locked">
+
+<div class="title">
+<h3>Pengumuman Belum Dibuka</h3>
+<p>Akan dibuka pada 2 Juni 2026 pukul 08.00 WIB</p>
+</div>
+
+<div class="countdown" id="countdown"></div>
+
+</div>
+
+<div id="mainContent" class="hidden">
+
+<div class="card">
+
+<input type="text" id="peserta" placeholder="Nomor Peserta">
+
+<input type="text" id="nisn" placeholder="NISN">
+
+<input type="text" id="nama" placeholder="Nama Lengkap">
+
+<button onclick="cekKelulusan()">LIHAT HASIL KELULUSAN</button>
+
+<div id="result"></div>
+
+</div>
+
+</div>
+
+<div class="footer">
+© SD Negeri 1 Kucur
+</div>
+
+</div>
+
+<script>
+
+const waktuBuka = new Date("2026-06-02T08:00:00+07:00");
+
+function updateCountdown(){
+
+const sekarang = new Date();
+
+if(sekarang >= waktuBuka){
+
+document.getElementById("locked").style.display="none";
+document.getElementById("mainContent").classList.remove("hidden");
+return;
+
+}
+
+const selisih = waktuBuka - sekarang;
+
+const hari = Math.floor(selisih/(1000*60*60*24));
+const jam = Math.floor((selisih%(1000*60*60*24))/(1000*60*60));
+const menit = Math.floor((selisih%(1000*60*60))/(1000*60));
+const detik = Math.floor((selisih%(1000*60))/1000);
+
+document.getElementById("countdown").innerHTML=
+`${hari} Hari ${jam} Jam ${menit} Menit ${detik} Detik`;
+
+}
+
+setInterval(updateCountdown,1000);
+updateCountdown();
+
+let dataSiswa=[];
+
+fetch("data_kelulusan.csv")
+.then(res=>res.text())
+.then(text=>{
+
+const rows=text.trim().split("\n");
+
+for(let i=1;i<rows.length;i++){
+
+const cols=rows[i].split(",");
+
+dataSiswa.push({
+peserta:cols[0].trim(),
+nisn:cols[1].trim(),
+nama:cols[2].trim().toUpperCase(),
+status:cols[3].trim()
+});
+
+}
+
+});
+
+function cekKelulusan(){
+
+const peserta=document.getElementById("peserta").value.trim();
+const nisn=document.getElementById("nisn").value.trim();
+const nama=document.getElementById("nama").value.trim().toUpperCase();
+
+const siswa=dataSiswa.find(
+s=>s.peserta===peserta &&
+s.nisn===nisn &&
+s.nama===nama
+);
+
+if(siswa){
+
+document.getElementById("result").innerHTML=`
+
+<div class="success">
+
+<h2>🎓🎉✨ SELAMAT! ✨🎉🎓</h2>
+
+<br>
+
+<p><b>Nomor Peserta :</b> ${siswa.peserta}</p>
+<p><b>NISN :</b> ${siswa.nisn}</p>
+<p><b>Nama :</b> ${siswa.nama}</p>
+
+<br>
+
+<h3>ANDA DINYATAKAN LULUS</h3>
+
+<p>Berdasarkan hasil rapat dewan guru
+SD Negeri 1 Kucur Tahun Ajaran 2025/2026.</p>
+
+<br>
+
+<button class="print-btn" onclick="window.print()">
+🖨 Cetak Hasil Kelulusan
+</button>
+
+</div>
+
+`;
+
+}else{
+
+document.getElementById("result").innerHTML=`
+
+<div class="error">
+
+<h3>Data tidak ditemukan.</h3>
+
+<p>Periksa kembali Nomor Peserta, NISN, dan Nama.</p>
+
+</div>
+
+`;
+
+}
+
+}
+</script>
+
+</body>
+</html>
