@@ -241,17 +241,19 @@ fetch("data_kelulusan.csv")
 .then(res=>res.text())
 .then(text=>{
 
-const rows=text.trim().split("\n");
+const rows = text.trim().split("\n");
 
 for(let i=1;i<rows.length;i++){
 
-const cols=rows[i].split(",");
+const cleanRow = rows[i].replaceAll('"','');
+
+const cols = cleanRow.split(",");
 
 dataSiswa.push({
-peserta:cols[0].trim(),
-nisn:cols[1].trim(),
-nama:cols[2].trim().toUpperCase(),
-status:cols[3].trim()
+    peserta: cols[0].trim(),
+    nisn: cols[1].trim(),
+    nama: cols[2].trim().toUpperCase(),
+    status: cols[3].trim()
 });
 
 }
@@ -287,9 +289,6 @@ document.getElementById("result").innerHTML=`
 <br>
 
 <h3>ANDA DINYATAKAN LULUS</h3>
-
-<p>Berdasarkan hasil penilaian dan rapat dewan guru
-SD Negeri 1 Kucur Tahun Ajaran 2025/2026.</p>
 
 <br>
 
